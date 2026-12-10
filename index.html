@@ -245,7 +245,10 @@
                 }
                 
                 if (!success) {
-                    throw new Error('Nenhum modelo respondeu');
+                    // FALLBACK LOCAL: Se API falhar, usar respostas locais
+                    const localResponse = getLocalTrabIAResponse(userMessage);
+                    chatMessages[chatMessages.length - 1] = {sender: 'trabia', text: localResponse + ' [Resposta Local]'};
+                    success = true;
                 }
             } catch (error) {
                 console.error('Erro:', error);
@@ -253,6 +256,29 @@
             }
             
             updateChat();
+        }
+
+        // === FALLBACK LOCAL - Respostas profissionais quando API falha ===
+        function getLocalTrabIAResponse(question) {
+            const q = question.toLowerCase();
+            
+            const respostas = {
+                'direito': 'Direito Trabalhista é o conjunto de regras que protegem direitos dos trabalhadores. Constituição Federal (art. 7º) e CLT.',
+                'despedida': 'Despedida sem justa causa: aviso prévio, saldo, férias vencidas, 13º proporcional, multa FGTS 40%.',
+                'férias': 'Direito a 30 dias de férias/ano com 1/3 acréscimo. Pode acumular por 2 anos.',
+                '13º': '1/12 do salário para cada mês. Se dispensado, recebe proporcional.',
+                'rescisão': 'Recebe: saldo de salário, aviso prévio, 13º proporcional, férias (vencidas + 1/3).',
+                'petição': 'Documento inicial da ação com: fatos, fundamentação jurídica, pedidos.',
+                'contrarrazão': 'Resposta do réu aos argumentos. Prazo: 15 dias após audiência.',
+                'recurso': 'Apelação de sentença desfavorável ao TRT (Tribunal Regional do Trabalho).',
+                'indenização': 'Compensação por dano moral. Valor varia conforme gravidade (1-2 salários mínimo).',
+                'default': 'Pergunte sobre direitos, prazos, petições, indenizações. Como posso ajudar?'
+            };
+            
+            for (let [key, response] of Object.entries(respostas)) {
+                if (q.includes(key)) return response;
+            }
+            return respostas.default;
         }
 
         function updateChat() {
