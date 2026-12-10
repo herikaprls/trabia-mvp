@@ -50,7 +50,12 @@
                 <h1>⚖️ Plataforma Unificada com IA de Processos Trabalhistas</h1>
                 <p>MVP com Integração de Processos + IA + TrabIA</p>
             </div>
-            <div class="user-badge">👤 Advogado Demo</div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <div class="user-badge">👤 Advogado Demo</div>
+                <div style="background: #10b981; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                    v3.0 | Commit: 0569c1e | <span id="api-status">🔄 Verificando...</span>
+                </div>
+            </div>
         </header>
 
         <!-- Tabs Navigation -->
@@ -477,6 +482,38 @@ OBSERVAÇÃO IMPORTANTE:
                 </p>
             `;
         }
+
+
+        // === VERSION & API STATUS CHECK ===
+        async function checkAPIStatus() {
+            const statusEl = document.getElementById('api-status');
+            try {
+                // Testar chamada rápida à API
+                const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=AQ.Ab8RN6Ii9UqranRf4eh39pdIOz3xmoJ3QahMNuMwb09mQ1-ZjQ';
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    mode: 'cors',
+                    body: JSON.stringify({
+                        contents: [{parts: [{text: 'test'}]}]
+                    })
+                });
+                
+                if (response.ok || response.status === 400) {
+                    statusEl.innerHTML = '✅ API Gemini';
+                    statusEl.style.background = '#10b981';
+                } else {
+                    statusEl.innerHTML = '⚠️ Fallback Local';
+                    statusEl.style.background = '#f59e0b';
+                }
+            } catch (e) {
+                statusEl.innerHTML = '⚠️ Fallback Local';
+                statusEl.style.background = '#f59e0b';
+            }
+        }
+        
+        // Verificar status ao carregar
+        window.addEventListener('load', checkAPIStatus);
 
         // Initialize
         document.addEventListener('DOMContentLoaded', updateProcessList);
