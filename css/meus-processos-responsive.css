@@ -1,0 +1,660 @@
+/**
+ * Responsive Layout Styles for "Meus Processos" Tab
+ * Task 10.3: Create responsive layout adjustments
+ * 
+ * Breakpoints:
+ * - Desktop (> 1200px): Two-column side-by-side layout
+ * - Tablet (768px - 1200px): Tabbed interface
+ * - Mobile (< 768px): Full-width with modal/drawer
+ */
+
+/* ===== DESKTOP LAYOUT (> 1200px) ===== */
+@media (min-width: 1201px) {
+  .processes-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+    height: calc(100vh - 100px);
+  }
+
+  .process-list-panel {
+    width: auto;
+    display: block;
+  }
+
+  .process-details-panel {
+    width: auto;
+    display: block;
+    border-left: 1px solid #e0e0e0;
+  }
+
+  .tab-buttons-tablet {
+    display: none !important;
+  }
+
+  .process-list-panel,
+  .process-details-panel {
+    min-height: auto;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  /* Smooth transitions */
+  .process-list-panel,
+  .process-details-panel {
+    transition: all 300ms ease-out;
+  }
+}
+
+/* ===== TABLET LAYOUT (768px - 1200px) ===== */
+@media (min-width: 768px) and (max-width: 1200px) {
+  .processes-layout {
+    display: block;
+    gap: 0;
+  }
+
+  .tab-buttons-tablet {
+    display: flex !important;
+    justify-content: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  .tab-button-tablet {
+    padding: 10px 20px;
+    background: #f5f5f5;
+    color: #333;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 200ms ease-out;
+    border-radius: 4px;
+    font-size: 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .tab-button-tablet:hover {
+    background: #e5e7eb;
+  }
+
+  .tab-button-tablet.active {
+    background: #0066cc;
+    color: white;
+    border-bottom-color: #0066cc;
+  }
+
+  .tab-button-tablet.inactive {
+    background: #f5f5f5;
+    color: #333;
+  }
+
+  .process-list-panel {
+    display: none;
+    width: 100%;
+    min-height: calc(100vh - 150px);
+    height: auto;
+  }
+
+  .process-list-panel.tab-active {
+    display: block;
+    animation: fadeIn 200ms ease-out;
+  }
+
+  .process-details-panel {
+    display: none;
+    width: 100%;
+    min-height: calc(100vh - 150px);
+    height: auto;
+    border-left: none;
+  }
+
+  .process-details-panel.tab-active {
+    display: block;
+    animation: fadeIn 200ms ease-out;
+  }
+
+  /* Fade in/out animation for tab switching */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Responsive typography for tablet */
+  .process-number {
+    font-size: 14px;
+  }
+
+  .process-details-title {
+    font-size: 18px;
+  }
+
+  .info-row {
+    grid-template-columns: 120px 1fr;
+    gap: 16px;
+  }
+
+  /* Responsive spacing */
+  .process-list-panel,
+  .process-details-panel {
+    padding: 16px;
+  }
+
+  .process-card {
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+}
+
+/* ===== MOBILE LAYOUT (< 768px) ===== */
+@media (max-width: 767px) {
+  .processes-layout {
+    display: block;
+    height: auto;
+    gap: 0;
+  }
+
+  .process-list-panel {
+    display: block;
+    width: 100%;
+    min-height: auto;
+    height: auto;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  .process-details-panel {
+    display: none;
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    z-index: 999;
+    overflow-y: auto;
+    border-left: none;
+    transform: translateX(100%);
+    transition: transform 300ms ease-out;
+  }
+
+  .process-details-panel.modal-open {
+    display: block;
+    transform: translateX(0);
+  }
+
+  /* Drawer overlay */
+  .drawer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+    display: none;
+    animation: fadeIn 300ms ease-out;
+  }
+
+  .drawer-overlay.modal-open {
+    display: block;
+  }
+
+  /* Close button for drawer */
+  .drawer-close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    background: #f5f5f5;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: all 200ms ease-out;
+  }
+
+  .drawer-close-btn:hover {
+    background: #e5e7eb;
+  }
+
+  .drawer-close-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Drawer header with close button */
+  .process-details-panel .process-details-header {
+    position: relative;
+    padding-right: 50px;
+  }
+
+  /* Full-width buttons on mobile */
+  .btn-action {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 8px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .action-btn {
+    min-height: 44px;
+  }
+
+  .action-btn-primary,
+  .action-btn-secondary,
+  .action-btn-danger {
+    min-height: 44px;
+  }
+
+  .process-actions {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .process-card {
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .process-card button {
+    min-height: 44px;
+  }
+
+  /* Details button for process cards */
+  .process-card-details-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    background: #0066cc;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 200ms ease-out;
+    min-height: 44px;
+  }
+
+  .process-card-details-btn:hover {
+    background: #0052a3;
+  }
+
+  .process-card-details-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Responsive typography for mobile */
+  .process-number {
+    font-size: 13px;
+  }
+
+  .process-details-title {
+    font-size: 16px;
+  }
+
+  .panel h2,
+  .process-list-header h3 {
+    font-size: 16px;
+  }
+
+  label {
+    font-size: 13px;
+  }
+
+  .info-row {
+    grid-template-columns: 80px 1fr;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .info-label {
+    font-size: 12px;
+  }
+
+  .info-value {
+    font-size: 12px;
+  }
+
+  .hearing-table {
+    font-size: 11px;
+  }
+
+  .hearing-table th,
+  .hearing-table td {
+    padding: 4px;
+  }
+
+  .document-list {
+    font-size: 12px;
+  }
+
+  .document-item {
+    padding: 6px;
+    margin-bottom: 4px;
+  }
+
+  /* Responsive spacing */
+  .process-list-panel,
+  .process-details-panel {
+    padding: 12px;
+  }
+
+  .info-section {
+    margin-bottom: 12px;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  /* Tab buttons hidden on mobile */
+  .tab-buttons-tablet {
+    display: none !important;
+  }
+
+  /* Chat history responsive */
+  .chat-history {
+    height: 150px;
+    font-size: 11px;
+  }
+
+  .chat-history-message {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+
+  /* Modal and form responsive */
+  .modal-content {
+    width: 95%;
+    padding: 20px;
+    max-width: none;
+  }
+
+  .modal-buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-buttons button {
+    padding: 12px;
+    min-height: 44px;
+  }
+
+  /* Process search responsive */
+  .process-search input {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .process-filters {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .process-filters select {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .save-process-btn {
+    padding: 12px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  /* Allow touch-friendly interactions */
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Prevent horizontal scrolling */
+  body,
+  html {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Ensure readable text at all sizes */
+  body {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Hide process details panel scroll on overlay by default */
+  .drawer-overlay ~ .process-details-panel {
+    overflow-y: auto;
+    max-height: 100vh;
+    padding-top: 50px;
+  }
+}
+
+/* ===== SHARED RESPONSIVE RULES ===== */
+
+/* General smooth transitions */
+.process-list-panel,
+.process-details-panel {
+  transition: all 300ms ease-out;
+}
+
+/* Responsive modal transitions */
+.process-details-panel.modal-open {
+  transition: transform 300ms ease-out;
+}
+
+.drawer-overlay {
+  transition: opacity 300ms ease-out;
+}
+
+/* Focus states visible on all interactive elements */
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
+}
+
+/* Ensure WCAG AA color contrast */
+.status-badge {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.btn-primary,
+.action-btn-primary {
+  background: #0066cc;
+  color: white;
+  font-weight: 600;
+}
+
+.btn-primary:hover,
+.action-btn-primary:hover {
+  background: #0052a3;
+}
+
+/* Semantic HTML accessibility */
+.process-details-header {
+  position: relative;
+}
+
+/* Tab content accessibility */
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* Keyboard navigation support */
+.tab-button-tablet:focus,
+.tab-button:focus,
+button:focus {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
+}
+
+/* Smooth scrolling for lists */
+.process-list-container,
+.process-detail-content,
+.chat-history {
+  scroll-behavior: smooth;
+}
+
+/* ===== UTILITY CLASSES ===== */
+
+.hidden {
+  display: none !important;
+}
+
+.visible {
+  display: block !important;
+}
+
+/* Loading and transition utilities */
+.transition-fast {
+  transition: all 200ms ease-out;
+}
+
+.transition-normal {
+  transition: all 300ms ease-out;
+}
+
+.transition-slow {
+  transition: all 500ms ease-out;
+}
+
+/* Z-index management */
+.modal-overlay {
+  z-index: 998;
+}
+
+.modal,
+.drawer-container {
+  z-index: 999;
+}
+
+/* Responsive helper classes */
+.mobile-only {
+  display: none;
+}
+
+.tablet-only {
+  display: none;
+}
+
+.desktop-only {
+  display: block;
+}
+
+@media (max-width: 1200px) {
+  .desktop-only {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1200px) {
+  .tablet-only {
+    display: block;
+  }
+}
+
+@media (max-width: 767px) {
+  .mobile-only {
+    display: block;
+  }
+  .desktop-only {
+    display: none;
+  }
+  .tablet-only {
+    display: none;
+  }
+}
+
+/* ===== ACCESSIBILITY ENHANCEMENTS ===== */
+
+/* Visible focus indicator for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+  .tab-button-tablet,
+  button {
+    border: 1px solid currentColor;
+  }
+
+  .status-badge {
+    border: 1px solid currentColor;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .process-details-panel,
+  .drawer-overlay,
+  .tab-content {
+    transition: none;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== PRINT STYLES ===== */
+
+@media print {
+  .drawer-overlay,
+  .tab-buttons-tablet,
+  .save-process-btn,
+  .action-btn {
+    display: none;
+  }
+
+  .process-list-panel,
+  .process-details-panel {
+    page-break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+}

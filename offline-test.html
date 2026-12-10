@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OfflineManager Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .test-box {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .test-box h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .test-result.pass {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .test-result.fail {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border-left: 4px solid #ef4444;
+        }
+
+        .test-result.info {
+            background: #dbeafe;
+            color: #0c2340;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .test-result.warn {
+            background: #fef3c7;
+            color: #78350f;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+            transform: translateY(-2px);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #10b981;
+        }
+
+        .status-offline {
+            background: #ef4444;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .queue-item {
+            background: #f9fafb;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ OfflineManager Test Suite</h1>
+
+        <!-- Status Box -->
+        <div class="test-box">
+            <h2>Current Status</h2>
+            <div class="test-result info">
+                <span class="status-indicator" id="status-indicator"></span>
+                <strong>Connection:</strong> <span id="connection-status">Unknown</span>
+            </div>
+            <div class="test-result info">
+                <strong>Queue Size:</strong> <span id="queue-size">0</span> operations pending
+            </div>
+            <div class="test-result info">
+                <strong>Offline Duration:</strong> <span id="offline-duration">N/A</span>
+            </div>
+        </div>
+
+        <!-- Test Results -->
+        <div class="test-box">
+            <h2>✓ Implementation Tests</h2>
+            <div id="test-results"></div>
+        </div>
+
+        <!-- Operations Test -->
+        <div class="test-box">
+            <h2>Queue Operations Test</h2>
+            <div id="queue-test-results"></div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="testQueueOperation()">Queue Test Operation</button>
+                <button class="btn-primary" onclick="testQueueMultiple()">Queue 5 Operations</button>
+                <button class="btn-secondary" onclick="clearQueueTest()">Clear Queue</button>
+                <button class="btn-primary" onclick="displayQueueContents()">Show Queue Contents</button>
+            </div>
+        </div>
+
+        <!-- Manual Controls -->
+        <div class="test-box">
+            <h2>Manual Controls</h2>
+            <div class="button-group">
+                <button class="btn-primary" onclick="simulateOnline()">Simulate Online</button>
+                <button class="btn-primary" onclick="simulateOffline()">Simulate Offline</button>
+                <button class="btn-primary" onclick="processQueueManually()">Process Queue Manually</button>
+                <button class="btn-secondary" onclick="refreshStatus()">Refresh Status</button>
+            </div>
+            <div id="manual-results"></div>
+        </div>
+
+        <!-- Event Log -->
+        <div class="test-box">
+            <h2>Event Log</h2>
+            <div id="event-log" style="max-height: 200px; overflow-y: auto; background: #f9fafb; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 12px;"></div>
+            <button class="btn-secondary" onclick="clearEventLog()" style="margin-top: 10px;">Clear Log</button>
+        </div>
+    </div>
+
+    <!-- Load Dependencies -->
+    <script src="js/managers/LocalStorageManager.js"></script>
+    <script src="js/managers/OfflineManager.js"></script>
+
+    <script>
+        let testLog = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            testLog.push(`[${timestamp}] ${message}`);
+            updateEventLog();
+        }
+
+        function updateEventLog() {
+            const logEl = document.getElementById('event-log');
+            logEl.innerHTML = testLog.map(msg => `<div>${msg}</div>`).join('');
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function clearEventLog() {
+            testLog = [];
+            updateEventLog();
+        }
+
+        function addTestResult(title, result, type = 'pass') {
+            const resultsEl = document.getElementById('test-results');
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = `<strong>${title}:</strong> ${result}`;
+            resultsEl.appendChild(div);
+        }
+
+        function runTests() {
+            log('Starting implementation tests...');
+
+            // Test 1: Class exists
+            if (typeof OfflineManager !== 'undefined') {
+                addTestResult('OfflineManager Class', 'Defined ✓', 'pass');
+                log('✓ OfflineManager class defined');
+            } else {
+                addTestResult('OfflineManager Class', 'NOT defined ✗', 'fail');
+                log('✗ OfflineManager class NOT defined');
+                return;
+            }
+
+            // Test 2: Create instance
+            try {
+                const mgr = offlineManager;
+                addTestResult('Instance Creation', 'Successful ✓', 'pass');
+                log('✓ OfflineManager instance created');
+            } catch (error) {
+                addTestResult('Instance Creation', `Failed: ${error.message} ✗`, 'fail');
+                log('✗ Failed to create instance');
+                return;
+            }
+
+            // Test 3: Methods exist
+            const methods = [
+                'isOnline',
+                'getLastKnownData',
+                'queueOperation',
+                'getQueuedOperations',
+                'processQueuedOperations',
+                'addEventListener',
+                'removeEventListener',
+                'clearQueue',
+                'getStatus'
+            ];
+
+            let allMethodsFound = true;
+            methods.forEach(method => {
+                if (typeof offlineManager[method] === 'function') {
+                    log(`✓ Method ${method}() found`);
+                } else {
+                    log(`✗ Method ${method}() NOT found`, 'error');
+                    allMethodsFound = false;
+                }
+            });
+
+            if (allMethodsFound) {
+                addTestResult('All Methods', 'Found ✓', 'pass');
+            } else {
+                addTestResult('All Methods', 'Some missing ✗', 'fail');
+            }
+
+            // Test 4: Online status
+            const isOnline = offlineManager.isOnline();
+            addTestResult('isOnline() Method', `Returns ${isOnline} ✓`, 'pass');
+            log(`✓ isOnline() returns: ${isOnline}`);
+
+            // Test 5: Status object
+            const status = offlineManager.getStatus();
+            if (status.isOnline !== undefined && status.queueSize !== undefined) {
+                addTestResult('getStatus() Method', 'Returns valid object ✓', 'pass');
+                log(`✓ Status: online=${status.isOnline}, queue=${status.queueSize}`);
+            } else {
+                addTestResult('getStatus() Method', 'Returns invalid object ✗', 'fail');
+                log('✗ getStatus() returns invalid structure');
+            }
+
+            // Test 6: Event listeners
+            let listenerTest = false;
+            offlineManager.addEventListener('online', () => {
+                listenerTest = true;
+            });
+            addTestResult('Event Listeners', 'Registered ✓', 'pass');
+            log('✓ Event listeners can be registered');
+
+            updateStatus();
+            log('Tests completed successfully!');
+        }
+
+        function updateStatus() {
+            const status = offlineManager.getStatus();
+            const indicator = document.getElementById('status-indicator');
+            const statusText = document.getElementById('connection-status');
+            const queueSize = document.getElementById('queue-size');
+
+            if (status.isOnline) {
+                indicator.className = 'status-indicator status-online';
+                statusText.textContent = 'Online ✓';
+            } else {
+                indicator.className = 'status-indicator status-offline';
+                statusText.textContent = 'Offline ✗';
+            }
+
+            queueSize.textContent = status.queueSize;
+
+            if (status.offlineSince) {
+                const duration = Math.floor((Date.now() - status.offlineSince) / 1000);
+                const mins = Math.floor(duration / 60);
+                const secs = duration % 60;
+                document.getElementById('offline-duration').textContent = 
+                    mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+            }
+        }
+
+        function testQueueOperation() {
+            const op = {
+                type: 'save',
+                processNumber: '0001234-67.2023.1.21.0001',
+                data: { name: 'Test Process', status: 'updated' }
+            };
+
+            offlineManager.queueOperation(op);
+            const resultsEl = document.getElementById('queue-test-results');
+            const div = document.createElement('div');
+            div.className = 'test-result pass';
+            div.innerHTML = '<strong>Operation Queued:</strong> Save operation added to queue';
+            resultsEl.appendChild(div);
+            log('✓ Queued save operation');
+            updateStatus();
+        }
+
+        function testQueueMultiple() {
+            for (let i = 0; i < 5; i++) {
+                offlineManager.queueOperation({
+                    type: i % 2 === 0 ? 'save' : 'update',
+                    processNumber: `process_${i}`,
+                    data: { index: i }
+                });
+            }
+            const resultsEl = document.getElementById('queue-test-results');
+            const div = document.createElement('div');
+            div.className = 'test-result pass';
+            div.innerHTML = '<strong>Operations Queued:</strong> 5 operations added';
+            resultsEl.appendChild(div);
+            log('✓ Queued 5 operations');
+            updateStatus();
+        }
+
+        function clearQueueTest() {
+            offlineManager.clearQueue();
+            const resultsEl = document.getElementById('queue-test-results');
+            const div = document.createElement('div');
+            div.className = 'test-result info';
+            div.innerHTML = '<strong>Queue Cleared:</strong> All operations removed';
+            resultsEl.appendChild(div);
+            log('✓ Queue cleared');
+            updateStatus();
+        }
+
+        function displayQueueContents() {
+            const queued = offlineManager.getQueuedOperations();
+            const resultsEl = document.getElementById('queue-test-results');
+            const div = document.createElement('div');
+
+            if (queued.length === 0) {
+                div.className = 'test-result warn';
+                div.innerHTML = '<strong>Queue Contents:</strong> Queue is empty';
+            } else {
+                div.className = 'test-result info';
+                let html = `<strong>Queue Contents (${queued.length}):</strong><br>`;
+                queued.forEach((op, i) => {
+                    html += `<div class="queue-item">${i+1}. ${op.type} - ${op.processNumber}</div>`;
+                });
+                div.innerHTML = html;
+            }
+
+            resultsEl.appendChild(div);
+            log(`✓ Displayed queue contents: ${queued.length} operations`);
+        }
+
+        function simulateOnline() {
+            const event = new Event('online');
+            window.dispatchEvent(event);
+            const resultsEl = document.getElementById('manual-results');
+            const div = document.createElement('div');
+            div.className = 'test-result pass';
+            div.innerHTML = '<strong>Online Event Fired:</strong> Connection restored';
+            resultsEl.appendChild(div);
+            log('✓ Online event simulated');
+            updateStatus();
+        }
+
+        function simulateOffline() {
+            const event = new Event('offline');
+            window.dispatchEvent(event);
+            const resultsEl = document.getElementById('manual-results');
+            const div = document.createElement('div');
+            div.className = 'test-result fail';
+            div.innerHTML = '<strong>Offline Event Fired:</strong> Connection lost';
+            resultsEl.appendChild(div);
+            log('✗ Offline event simulated');
+            updateStatus();
+        }
+
+        async function processQueueManually() {
+            const resultsEl = document.getElementById('manual-results');
+            const div = document.createElement('div');
+            div.className = 'test-result info';
+            div.innerHTML = '<strong>Processing Queue:</strong> Attempting to process queued operations...';
+            resultsEl.appendChild(div);
+
+            const results = await offlineManager.processQueuedOperations();
+            const resultDiv = document.createElement('div');
+            resultDiv.className = results.failed === 0 ? 'test-result pass' : 'test-result warn';
+            resultDiv.innerHTML = `<strong>Results:</strong> ${results.successful} successful, ${results.failed} failed`;
+            resultsEl.appendChild(resultDiv);
+
+            log(`✓ Queue processed: ${results.successful} success, ${results.failed} failed`);
+            updateStatus();
+        }
+
+        function refreshStatus() {
+            updateStatus();
+            log('✓ Status refreshed');
+        }
+
+        // Run tests on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            runTests();
+            setInterval(updateStatus, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Modal Validation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .test-container {
+            margin-bottom: 40px;
+        }
+
+        .test-case {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+        }
+
+        .test-case.passed {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .test-case.failed {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .test-input {
+            padding: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            max-width: 400px;
+        }
+
+        .test-result {
+            margin-top: 8px;
+            padding: 8px;
+            background: white;
+            border-radius: 2px;
+            font-size: 12px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .modal-body {
+            margin-bottom: 24px;
+        }
+
+        .modal-form-group {
+            margin-bottom: 16px;
+        }
+
+        .modal-form-group label {
+            display: block;
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .modal-form-group input,
+        .modal-form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .modal-form-group input:focus,
+        .modal-form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .modal-validation-msg {
+            margin-top: 8px;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            display: none;
+        }
+
+        .modal-validation-msg.show {
+            display: block;
+        }
+
+        .modal-validation-msg.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .modal-validation-msg.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-btn-save {
+            background: #10b981;
+            color: white;
+        }
+
+        .modal-btn-save:hover {
+            background: #059669;
+        }
+
+        .modal-btn-save.disabled,
+        .modal-btn-save:disabled {
+            background-color: #ccc !important;
+            cursor: not-allowed !important;
+            opacity: 0.6 !important;
+        }
+
+        .modal-btn-cancel {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #d1d5db;
+        }
+
+        #modal-process-number.valid {
+            border-color: #28a745 !important;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1) !important;
+        }
+
+        #modal-process-number.invalid {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1) !important;
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        summary:hover {
+            background: #e0e0e0;
+        }
+
+        .test-output {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        h1, h2 {
+            color: #333;
+        }
+
+        .summary-box {
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>✅ ModalValidation Test Suite</h1>
+    
+    <div class="summary-box">
+        <strong>Tests passed: <span id="passed">0</span></strong><br>
+        <strong>Tests failed: <span id="failed">0</span></strong><br>
+        <strong>Total: <span id="total">0</span></strong>
+    </div>
+
+    <!-- Modal for interactive testing -->
+    <div id="save-process-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Salvar Novo Processo</h2>
+            </div>
+            <div class="modal-body">
+                <div class="modal-form-group">
+                    <label for="modal-process-number">Número do Processo</label>
+                    <input type="text" id="modal-process-number" 
+                           placeholder="Ex: 0001234-56.2023.5.15.1234">
+                    <div id="modal-validation-msg" class="modal-validation-msg"></div>
+                </div>
+                <div class="modal-form-group">
+                    <label for="modal-process-trt">TRT (Tribunal Regional)</label>
+                    <select id="modal-process-trt">
+                        <option value="">Selecione...</option>
+                        <option value="1">1ª TRT (São Paulo)</option>
+                        <option value="2">2ª TRT (São Paulo)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn-save" onclick="saveProcess()">💾 Salvar</button>
+                <button class="modal-btn-cancel" onclick="closeSaveProcessModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Cases -->
+    <div class="test-container">
+        <h2>Valid Process Numbers (Should Accept)</h2>
+        <div id="valid-tests"></div>
+    </div>
+
+    <div class="test-container">
+        <h2>Invalid Process Numbers (Should Reject)</h2>
+        <div id="invalid-tests"></div>
+    </div>
+
+    <div class="test-container">
+        <h2>Interactive Modal Test</h2>
+        <button onclick="document.getElementById('save-process-modal').classList.add('active')" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer;">
+            Open Modal
+        </button>
+        <p style="margin-top: 12px; color: #666;">Try entering different process numbers and observe validation feedback.</p>
+    </div>
+
+    <script src="js/integrations/ModalValidation.js"></script>
+    <script>
+        const validCases = [
+            { input: '0001234-67.2024.5.02.0000', desc: 'Valid CNJ format with TRT=02' },
+            { input: '0010123-67.2024.5.01.0000', desc: 'Valid process with TRT=01' },
+            { input: '0020123-45.2024.5.27.0000', desc: 'Valid process with TRT=27' },
+            { input: '0030123-23.2024.5.00.0000', desc: 'Valid process with TRT=00 (TST)' },
+        ];
+
+        const invalidCases = [
+            { input: '', desc: 'Empty string', expectedError: 'empty' },
+            { input: '   ', desc: 'Whitespace only', expectedError: 'empty' },
+            { input: '0001234-67.2023.5.15', desc: 'Too short (< 20 chars)', expectedError: 'too_short' },
+            { input: '0001234-67.2023.5.15.00001', desc: 'Too long (> 20 chars)', expectedError: 'too_long' },
+            { input: '00012346720235150001', desc: 'Invalid format (no separators)', expectedError: 'format_error' },
+            { input: '000A234-67.2023.5.15.0001', desc: 'Non-numeric characters', expectedError: 'non_numeric' },
+            { input: '0001234-00.2023.5.15.0001', desc: 'Invalid checksum', expectedError: 'checksum_error' },
+            { input: '0001234-67.2023.2.15.0001', desc: 'Invalid segment (not 1)', expectedError: 'format_error' },
+            { input: '0001234-67.2023.5.28.0001', desc: 'Invalid TRT (28 > 27)', expectedError: 'format_error' },
+        ];
+
+        let passCount = 0;
+        let failCount = 0;
+
+        function runTests() {
+            const validContainer = document.getElementById('valid-tests');
+            const invalidContainer = document.getElementById('invalid-tests');
+
+            // Test valid cases
+            validCases.forEach(testCase => {
+                const result = ModalValidation.validateProcessNumber(testCase.input);
+                const passed = result.valid === true && result.error === null;
+                
+                const html = `
+                    <div class="test-case ${passed ? 'passed' : 'failed'}">
+                        <strong>${testCase.desc}</strong><br>
+                        <span class="test-input">Input: "${testCase.input}"</span><br>
+                        <div class="test-result">
+                            ${passed ? '✓ PASS' : '✗ FAIL'}: Result valid=${result.valid}, type=${result.type}
+                            ${result.error ? '<br>Error: ' + result.error : ''}
+                        </div>
+                    </div>
+                `;
+                validContainer.innerHTML += html;
+                passed ? passCount++ : failCount++;
+            });
+
+            // Test invalid cases
+            invalidCases.forEach(testCase => {
+                const result = ModalValidation.validateProcessNumber(testCase.input);
+                const passed = result.valid === false && result.type === testCase.expectedError;
+                
+                const html = `
+                    <div class="test-case ${passed ? 'passed' : 'failed'}">
+                        <strong>${testCase.desc}</strong><br>
+                        <span class="test-input">Input: "${testCase.input}"</span><br>
+                        <div class="test-result">
+                            ${passed ? '✓ PASS' : '✗ FAIL'}: Result valid=${result.valid}, type=${result.type}, expected=${testCase.expectedError}
+                            ${result.error ? '<br>Error: ' + result.error : ''}
+                        </div>
+                    </div>
+                `;
+                invalidContainer.innerHTML += html;
+                passed ? passCount++ : failCount++;
+            });
+
+            // Update summary
+            document.getElementById('passed').textContent = passCount;
+            document.getElementById('failed').textContent = failCount;
+            document.getElementById('total').textContent = passCount + failCount;
+
+            // Initialize form validation
+            ModalValidation.setupFormValidation();
+        }
+
+        function saveProcess() {
+            alert('Save would be triggered here');
+        }
+
+        function closeSaveProcessModal() {
+            document.getElementById('save-process-modal').classList.remove('active');
+        }
+
+        // Run tests on page load
+        window.addEventListener('load', runTests);
+    </script>
+</body>
+</html>

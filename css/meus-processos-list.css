@@ -1,0 +1,722 @@
+/**
+ * Stylesheet for Meus Processos - Process List Panel
+ * Task 10.1: Style process list panel with cards, badges, and search input
+ * 
+ * Color Palette:
+ * - Primary: #0066cc (blue)
+ * - Success: #28a745 (green)
+ * - Warning: #ffc107 (yellow)
+ * - Danger: #dc3545 (red)
+ * - Secondary: #0066cc (blue alternative)
+ * - Gray: #6c757d (neutral)
+ * - Light Gray: #f9f9f9 (background)
+ */
+
+/* ========================================
+   Process List Container
+   ======================================== */
+
+.process-list-panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: #f9f9f9;
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ========================================
+   Process Cards
+   ======================================== */
+
+.process-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 200ms ease;
+  border: 1px solid #e5e7eb;
+}
+
+.process-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+  border-color: #0066cc;
+}
+
+.process-card.active {
+  background: #eff6ff;
+  border-left: 4px solid #0066cc;
+  border-color: #0066cc;
+  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.12);
+}
+
+/* Process Card Content Layout */
+.process-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.process-card-number {
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+  flex: 1;
+}
+
+.process-card-defendant {
+  color: #555;
+  font-size: 13px;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.process-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.process-card-row label {
+  color: #999;
+  font-weight: normal;
+}
+
+.process-card-row value {
+  color: #333;
+  font-weight: 500;
+}
+
+.process-card-claimant {
+  color: #666;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* ========================================
+   Status Badges
+   ======================================== */
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* Status Badge Colors */
+.status-ativo {
+  background: #28a745;
+  color: white;
+}
+
+.status-paralelo {
+  background: #ffc107;
+  color: #333;
+}
+
+.status-finalizado {
+  background: #6c757d;
+  color: white;
+}
+
+.status-suspenso {
+  background: #dc3545;
+  color: white;
+}
+
+.status-em-risco {
+  background: #0066cc;
+  color: white;
+}
+
+/* Additional status colors for variations */
+.status-aguardando {
+  background: #f59e0b;
+  color: #333;
+}
+
+.status-em-julgamento {
+  background: #3b82f6;
+  color: white;
+}
+
+.status-sentenca-proferida {
+  background: #10b981;
+  color: white;
+}
+
+/* ========================================
+   Search Input
+   ======================================== */
+
+.process-search-input {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 150ms ease;
+  background: white;
+}
+
+.process-search-input::placeholder {
+  color: #999;
+}
+
+.process-search-input:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+.process-search-input:disabled {
+  background: #f5f5f5;
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   Search/Filter Container
+   ======================================== */
+
+.process-search-container {
+  margin-bottom: 16px;
+}
+
+.process-filter-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.process-filter-select {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 12px;
+  background: white;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.process-filter-select:hover {
+  border-color: #0066cc;
+}
+
+.process-filter-select:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+/* ========================================
+   Button Styles
+   ======================================== */
+
+.btn-action {
+  padding: 6px 12px;
+  font-size: 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #0066cc;
+  color: white;
+  font-weight: 600;
+  transition: all 150ms ease;
+  display: inline-block;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.btn-action:hover {
+  background: #0052a3;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 102, 204, 0.3);
+}
+
+.btn-action:active {
+  transform: translateY(0);
+}
+
+.btn-action:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+/* Button Variants */
+.btn-action.btn-secondary {
+  background: #e5e7eb;
+  color: #333;
+}
+
+.btn-action.btn-secondary:hover {
+  background: #d1d5db;
+}
+
+.btn-action.btn-danger {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-action.btn-danger:hover {
+  background: #c82333;
+}
+
+.btn-action.btn-success {
+  background: #28a745;
+  color: white;
+}
+
+.btn-action.btn-success:hover {
+  background: #218838;
+}
+
+/* ========================================
+   Process List Header
+   ======================================== */
+
+.process-list-header {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.process-list-header h3 {
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.process-count {
+  color: #999;
+  font-size: 12px;
+  font-weight: normal;
+}
+
+/* ========================================
+   Process List Container (Scrollable)
+   ======================================== */
+
+.process-list-container {
+  flex: 1;
+  overflow-y: auto;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 12px;
+}
+
+.process-list-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.process-list-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.process-list-container::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+.process-list-container::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* ========================================
+   Empty State
+   ======================================== */
+
+.process-list-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+}
+
+.process-list-empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.process-list-empty-message {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.process-list-empty-hint {
+  font-size: 12px;
+  color: #bbb;
+  line-height: 1.4;
+}
+
+/* ========================================
+   Save Process Section
+   ======================================== */
+
+.save-process-section {
+  margin-bottom: 16px;
+}
+
+.save-process-btn {
+  width: 100%;
+  padding: 12px 16px;
+  background: #10b981;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 200ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.save-process-btn:hover {
+  background: #059669;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.save-process-btn:active {
+  transform: translateY(0);
+}
+
+.save-process-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ========================================
+   Process Details Indicators
+   ======================================== */
+
+.process-hearing-badge {
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.process-updated-badge {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-block;
+  animation: pulse-blue 2s ease-in-out infinite;
+}
+
+@keyframes pulse-blue {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* ========================================
+   Sorting and Actions
+   ======================================== */
+
+.process-sort-container {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.process-sort-label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.process-sort-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.process-sort-btn {
+  padding: 4px 8px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  color: #666;
+  transition: all 150ms ease;
+}
+
+.process-sort-btn:hover {
+  border-color: #0066cc;
+  color: #0066cc;
+}
+
+.process-sort-btn.active {
+  background: #0066cc;
+  border-color: #0066cc;
+  color: white;
+}
+
+/* ========================================
+   Process Action Bar
+   ======================================== */
+
+.process-action-bar {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  margin-top: 8px;
+}
+
+.process-action-bar .btn-action {
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+/* ========================================
+   Loading State
+   ======================================== */
+
+.process-card.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.process-loading-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #0066cc;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin-loader 0.8s linear infinite;
+  margin-right: 8px;
+}
+
+@keyframes spin-loader {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========================================
+   Responsive Design
+   ======================================== */
+
+@media (max-width: 1024px) {
+  .process-list-panel {
+    max-height: calc(100vh - 150px);
+  }
+
+  .process-card {
+    padding: 10px 12px;
+  }
+
+  .process-search-input {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .process-list-panel {
+    padding: 12px;
+    max-height: none;
+  }
+
+  .process-card {
+    padding: 10px 12px;
+    margin-bottom: 6px;
+  }
+
+  .process-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .status-badge {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .btn-action {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .process-filter-group {
+    flex-direction: column;
+  }
+
+  .process-filter-select {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .process-list-panel {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .process-card {
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+
+  .process-card-number {
+    font-size: 13px;
+  }
+
+  .process-card-row {
+    font-size: 11px;
+  }
+
+  .status-badge {
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+
+  .btn-action {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  .save-process-btn {
+    padding: 10px;
+    font-size: 12px;
+  }
+}
+
+/* ========================================
+   Accessibility
+   ======================================== */
+
+.process-card:focus,
+.btn-action:focus,
+.process-search-input:focus,
+.process-filter-select:focus {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
+}
+
+/* High contrast mode */
+@media (prefers-contrast: more) {
+  .process-card {
+    border: 2px solid #333;
+  }
+
+  .btn-action {
+    border: 2px solid #0066cc;
+  }
+
+  .status-badge {
+    border: 1px solid currentColor;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .process-card,
+  .btn-action,
+  .process-search-input,
+  .process-updated-badge {
+    transition: none;
+  }
+
+  .process-updated-badge {
+    animation: none;
+  }
+
+  .process-card:hover {
+    transform: none;
+  }
+
+  .btn-action:hover {
+    transform: none;
+  }
+}
+
+/* Dark mode support (optional) */
+@media (prefers-color-scheme: dark) {
+  .process-list-panel {
+    background: #1a1a1a;
+  }
+
+  .process-card {
+    background: #2d2d2d;
+    border-color: #444;
+    color: #e0e0e0;
+  }
+
+  .process-card:hover {
+    background: #3a3a3a;
+    border-color: #0088ff;
+  }
+
+  .process-search-input {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    border-color: #444;
+  }
+
+  .process-search-input::placeholder {
+    color: #999;
+  }
+
+  .process-search-input:focus {
+    border-color: #0088ff;
+    box-shadow: 0 0 0 3px rgba(0, 136, 255, 0.2);
+  }
+
+  .btn-action {
+    background: #0088ff;
+  }
+
+  .btn-action:hover {
+    background: #0066dd;
+  }
+
+  .process-card-number {
+    color: #e0e0e0;
+  }
+
+  .process-card-defendant,
+  .process-card-claimant {
+    color: #b0b0b0;
+  }
+}

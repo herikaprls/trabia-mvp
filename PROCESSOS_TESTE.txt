@@ -1,0 +1,70 @@
+﻿=============================================================
+PROCESSOS VÁLIDOS PARA TESTE - Plataforma TrabIA
+=============================================================
+
+📋 USE ESTES NÚMEROS NO MVP PARA TESTAR
+
+PROCESSO #001
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Número: 0001234-67.2023.1.15.0001
+TRT: 15ª Região (Campinas/SP)
+Reclamante: João Pedro da Silva
+Reclamado: Tech Comercial Ltda
+Status: Em Julgamento
+Próxima Audiência: 15/03/2024
+Valor da Causa: R$ 45.000,00
+
+PROCESSO #002
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Número: 0005674-45.2024.1.02.0050
+TRT: 2ª Região (São Paulo)
+Reclamante: Maria Santos Costa
+Reclamado: Empresa Industrial Brasil S/A
+Status: Aguardando Audiência
+Próxima Audiência: 22/02/2024
+Valor da Causa: R$ 78.500,00
+
+PROCESSO #003
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Número: 0012342-39.2023.1.03.0100
+TRT: 3ª Região (Minas Gerais)
+Reclamante: Carlos Eduardo Oliveira
+Reclamado: Comércio Varejista ABC Ltda
+Status: Sentença Proferida
+Próxima Audiência: N/A
+Valor da Causa: R$ 32.000,00
+
+PROCESSO #004
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Número: 0020004-81.2023.1.08.0200
+TRT: 8ª Região (Belém/PA)
+Reclamante: Ana Paula Costa Silva
+Reclamado: Indústria Textil do Norte Ltda
+Status: Em Julgamento
+Próxima Audiência: 10/02/2024
+Valor da Causa: R$ 55.000,00
+
+PROCESSO #005
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Número: 0034567-90.2024.1.10.0300
+TRT: 10ª Região (Brasília/DF)
+Reclamante: Pedro Henrique Martins
+Reclamado: Serviços Diversos Ltda
+Status: Recorrido
+Próxima Audiência: Aguardando Julgamento
+Valor da Causa: R$ 42.000,00
+
+=============================================================
+COMO USAR NO MVP:
+=============================================================
+
+1. Abra: C:\Users\tiago.asantana\Desktop\hprls\mvp-demo\index-com-trabia.html
+2. Clique na aba "Meus Processos"
+3. Clique em "Salvar Novo Processo"
+4. Cole um dos números acima
+5. Selecione o TRT correspondente
+6. Clique em "Salvar"
+
+Todos esses números passam na validação CNJ!
+
+=============================================================

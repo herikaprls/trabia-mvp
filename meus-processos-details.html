@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Processo - Meus Processos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        header p {
+            color: #999;
+            margin-top: 4px;
+            font-size: 14px;
+        }
+
+        .user-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 60%;
+            gap: 20px;
+        }
+
+        .processes-list {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .processes-list h2 {
+            color: #333;
+            margin-bottom: 16px;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .process-item {
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .process-item:hover {
+            background: #f9fafb;
+            border-color: #667eea;
+            transform: translateX(4px);
+        }
+
+        .process-item.active {
+            background: #eff6ff;
+            border-color: #667eea;
+            border-left: 4px solid #667eea;
+        }
+
+        .process-number {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .process-defendant {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .process-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Details Panel */
+        .details-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 180px);
+            overflow: hidden;
+        }
+
+        /* Details Header */
+        .details-header {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .details-header-left {
+            flex: 1;
+        }
+
+        .process-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .process-title h3 {
+            color: #333;
+            font-size: 18px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.ativo {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.arquivado {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .status-badge.em-analise {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.finalizado {
+            background: #cffafe;
+            color: #164e63;
+        }
+
+        .details-header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-btn {
+            background: none;
+            border: 1px solid #e5e7eb;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .header-btn:hover {
+            background: #f9fafb;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .menu-btn {
+            padding: 8px;
+        }
+
+        .close-btn {
+            padding: 8px;
+            font-size: 18px;
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0;
+            background: #f9fafb;
+        }
+
+        .tab-nav-item {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            text-align: center;
+        }
+
+        .tab-nav-item:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab-nav-item.active {
+            background: white;
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .tab-content.hidden {
+            display: none;
+        }
+
+        /* Informações Tab */
+        .info-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .info-grid.full {
+            grid-template-columns: 1fr;
+        }
+
+        .info-item {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .info-value.masked {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        /* Party Information */
+        .party-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .party-label {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .party-label.defendant {
+            background: #ef4444;
+        }
+
+        .party-info {
+            display: grid;
+            gap: 6px;
+        }
+
+        .party-name {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .party-detail {
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* Hearing Dates */
+        .hearing-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .hearing-item {
+            background: #f9fafb;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #e5e7eb;
+            border-left: 4px solid #667eea;
+        }
+
+        .hearing-date {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .hearing-location {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .hearing-status {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 8px;
+            background: #eff6ff;
+            color: #1e40af;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Notes Section */
+        .notes-section {
+            margin-top: 20px;
+        }
+
+        .notes-display {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 6px;
+            padding: 12px;
+            min-height: 60px;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .notes-display.empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .notes-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .notes-button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .notes-button.save {
+            background: #667eea;
+            color: white;
+        }
+
+        .notes-button.save:hover {
+            background: #5568d3;
+        }
+
+        .notes-button.cancel {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .notes-button.cancel:hover {
+            background: #d1d5db;
+        }
+
+        .last-updated {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        /* Chat Tab */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-message {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        .chat-message.user {
+            align-self: flex-end;
+            background: #667eea;
+            color: white;
+            margin-left: 10%;
+        }
+
+        .chat-message.assistant {
+            align-self: flex-start;
+            background: #f9fafb;
+            color: #333;
+            border: 1px solid #e5e7eb;
+            margin-right: 10%;
+        }
+
+        .chat-timestamp {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .chat-timestamp.user {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .chat-export {
+            padding: 10px;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .export-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .export-btn:hover {
+            background: #5568d3;
+        }
+
+        /* Documents Tab */
+        .documents-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .document-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .document-item:hover {
+            background: white;
+            border-color: #667eea;
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .document-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .document-type {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        .document-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .status-dot.pending {
+            background: #f59e0b;
+        }
+
+        .document-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .doc-btn {
+            padding: 6px 12px;
+            background: none;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .doc-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Bottom Action Buttons */
+        .bottom-actions {
+            border-top: 1px solid #e5e7eb;
+            padding: 16px 20px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn.primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .action-btn.secondary:hover {
+            background: #d1d5db;
+        }
+
+        .action-btn.danger {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .action-btn.danger:hover {
+            background: #fca5a5;
+        }
+
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .details-panel {
+                height: auto;
+                min-height: 500px;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state-text {
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>⚖️ Meus Processos</h1>
+                <p>Acompanhe suas reclamações trabalhistas com IA</p>
+            </div>
+            <div class="user-badge">👤 Advogado Demo</div>
+        </header>
+
+        <div class="main-layout">
+            <!-- Left: Processes List (40%) -->
+            <div class="processes-list">
+                <h2>📋 Processos</h2>
+
+                <div class="process-item active">
+                    <div class="process-number">0001234-56.2024.5.15.0001</div>
+                    <div class="process-defendant">vs. Comercial Tech Ltda</div>
+                    <div class="process-date">Salvo em: 25 de janeiro de 2024</div>
+                </div>
+
+                <div class="process-item">
+                    <div class="process-number">0005678-90.2023.5.15.0002</div>
+                    <div class="process-defendant">vs. Industrial Solutions SA</div>
+                    <div class="process-date">Salvo em: 10 de dezembro de 2023</div>
+                </div>
+
+                <div class="process-item">
+                    <div class="process-number">0009012-34.2023.5.15.0001</div>
+                    <div class="process-defendant">vs. Logistics Express Ltda</div>
+                    <div class="process-date">Salvo em: 05 de novembro de 2023</div>
+                </div>
+
+                <div class="process-item">
+                    <div class="process-number">0003456-78.2023.5.15.0003</div>
+                    <div class="process-defendant">vs. Retail Group Brasil</div>
+                    <div class="process-date">Salvo em: 20 de outubro de 2023</div>
+                </div>
+            </div>
+
+            <!-- Right: Details Panel (60%) -->
+            <div class="details-panel">
+                <!-- Header -->
+                <div class="details-header">
+                    <div class="details-header-left">
+                        <div class="process-title">
+                            <h3>0001234-56.2024.5.15.0001</h3>
+                            <span class="status-badge ativo">Ativo</span>
+                        </div>
+                        <div style="font-size: 13px; color: #666;">TRT 15 - Campinas/SP</div>
+                    </div>
+                    <div class="details-header-actions">
+                        <button class="header-btn menu-btn" title="Menu">⋮</button>
+                        <button class="header-btn close-btn" title="Fechar">✕</button>
+                    </div>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="tab-navigation">
+                    <button class="tab-nav-item active" onclick="switchDetailsTab(event, 'info-tab')">
+                        📋 Informações
+                    </button>
+                    <button class="tab-nav-item" onclick="switchDetailsTab(event, 'chat-tab')">
+                        💬 Histórico Chat
+                    </button>
+                    <button class="tab-nav-item" onclick="switchDetailsTab(event, 'docs-tab')">
+                        📄 Documentos
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="info-tab">
+                    <!-- Process Metadata -->
+                    <div class="info-section">
+                        <div class="section-title">Informações do Processo</div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Número</div>
+                                <div class="info-value">0001234-56.2024.5.15.0001</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Tribunal</div>
+                                <div class="info-value">TRT 15ª Região - Campinas/SP</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Status</div>
+                                <div class="info-value">
+                                    <span class="status-badge ativo">Ativo</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Salvo em</div>
+                                <div class="info-value">25 de janeiro de 2024</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parties Information -->
+                    <div class="info-section">
+                        <div class="section-title">Partes</div>
+                        
+                        <div class="party-box">
+                            <div class="party-label">Reclamante</div>
+                            <div class="party-info">
+                                <div class="party-name">João Pedro da Silva</div>
+                                <div class="party-detail">CPF: <span class="info-value masked">123.456.789-**</span></div>
+                                <div class="party-detail">Profissão: Assistente de Administrativo</div>
+                                <div class="party-detail">Email: joao.silva@email.com</div>
+                            </div>
+                        </div>
+
+                        <div class="party-box">
+                            <div class="party-label defendant">Reclamado</div>
+                            <div class="party-info">
+                                <div class="party-name">Comercial Tech Ltda</div>
+                                <div class="party-detail">CNPJ: <span class="info-value masked">12.345.678/0001-**</span></div>
+                                <div class="party-detail">Ramo: Comércio de Tecnologia</div>
+                                <div class="party-detail">Período: 01/03/2022 a 15/01/2024 (1 ano e 10 meses)</div>
+                                <div class="party-detail">Salário: R$ 2.500,00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hearing Dates -->
+                    <div class="info-section">
+                        <div class="section-title">Datas de Audiência</div>
+                        <div class="hearing-list">
+                            <div class="hearing-item">
+                                <div class="hearing-date">📅 10 de fevereiro de 2024 - 14:30</div>
+                                <div class="hearing-location">📍 TRT 15 - Sala 301, Campinas/SP</div>
+                                <div class="hearing-status">Agendada</div>
+                            </div>
+                            <div class="hearing-item">
+                                <div class="hearing-date">📅 15 de março de 2024 - 10:00</div>
+                                <div class="hearing-location">📍 TRT 15 - Sala 205, Campinas/SP</div>
+                                <div class="hearing-status">Agendada</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="notes-section">
+                        <div class="section-title">Notas Pessoais</div>
+                        <div class="notes-display">
+                            Reclamante confirmou interesse em conciliar até 80% do valor estimado. Existem documentos de comunicação via email que comprovam rescisão indevida. Verificar se há testemunhas disponíveis.
+                        </div>
+                        <div class="last-updated">
+                            Última atualização: 24 de janeiro de 2024 às 15:45
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Tab -->
+                <div class="tab-content hidden" id="chat-tab">
+                    <div class="chat-container">
+                        <div class="chat-messages">
+                            <div class="chat-message assistant">
+                                <div>Olá! Sou a TrabIA. Estou pronto para ajudar você com informações sobre este processo. O que você gostaria de saber?</div>
+                                <div class="chat-timestamp">25 jan 14:20</div>
+                            </div>
+                            <div class="chat-message user">
+                                <div>Qual é a jurisprudência recente sobre rescisão indevida?</div>
+                                <div class="chat-timestamp">25 jan 14:21</div>
+                            </div>
+                            <div class="chat-message assistant">
+                                <div>Recentemente, o TST consolidou no julgado de 15 de janeiro de 2024 que rescisão sem justa causa implica em direitos rescisórios completos, incluindo aviso prévio, 13º proporcional e multa de FGTS. A Súmula 150 do TST também é aplicável.</div>
+                                <div class="chat-timestamp">25 jan 14:22</div>
+                            </div>
+                            <div class="chat-message user">
+                                <div>E quanto a danos morais neste caso?</div>
+                                <div class="chat-timestamp">25 jan 14:23</div>
+                            </div>
+                            <div class="chat-message assistant">
+                                <div>Baseado nos detalhes do seu processo, há indicadores que suportam uma indenização por danos morais. Os emails comprovando comunicação abusiva e rescisão sem aviso reforçam este pedido. Recomendo quantificar em 3-5x o último salário como base inicial.</div>
+                                <div class="chat-timestamp">25 jan 14:24</div>
+                            </div>
+                        </div>
+                        <div class="chat-export">
+                            <button class="export-btn">📥 Exportar Conversa</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents Tab -->
+                <div class="tab-content hidden" id="docs-tab">
+                    <div class="documents-list">
+                        <div class="document-item">
+                            <div class="document-info">
+                                <div class="document-name">Petição Inicial - Reclamação Trabalhista</div>
+                                <div class="document-meta">
+                                    <span class="document-type">📄 Petição</span>
+                                    <span>25 de janeiro de 2024</span>
+                                    <span class="document-status">
+                                        <span class="status-dot"></span> Finalizado
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="document-actions">
+                                <button class="doc-btn">👁️ Ver</button>
+                                <button class="doc-btn">⬇️ Baixar</button>
+                            </div>
+                        </div>
+
+                        <div class="document-item">
+                            <div class="document-info">
+                                <div class="document-name">Contestação do Reclamado</div>
+                                <div class="document-meta">
+                                    <span class="document-type">📄 Contestação</span>
+                                    <span>22 de fevereiro de 2024</span>
+                                    <span class="document-status">
+                                        <span class="status-dot"></span> Finalizado
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="document-actions">
+                                <button class="doc-btn">👁️ Ver</button>
+                                <button class="doc-btn">⬇️ Baixar</button>
+                            </div>
+                        </div>
+
+                        <div class="document-item">
+                            <div class="document-info">
+                                <div class="document-name">Relatório Jurídico - Análise IA</div>
+                                <div class="document-meta">
+                                    <span class="document-type">📋 Relatório</span>
+                                    <span>24 de janeiro de 2024</span>
+                                    <span class="document-status">
+                                        <span class="status-dot"></span> Finalizado
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="document-actions">
+                                <button class="doc-btn">👁️ Ver</button>
+                                <button class="doc-btn">⬇️ Baixar</button>
+                            </div>
+                        </div>
+
+                        <div class="document-item">
+                            <div class="document-info">
+                                <div class="document-name">Parecer sobre Danos Morais (Em Revisão)</div>
+                                <div class="document-meta">
+                                    <span class="document-type">📋 Parecer</span>
+                                    <span>24 de janeiro de 2024</span>
+                                    <span class="document-status">
+                                        <span class="status-dot pending"></span> Em Revisão
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="document-actions">
+                                <button class="doc-btn">👁️ Ver</button>
+                                <button class="doc-btn">⬇️ Baixar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Action Buttons -->
+                <div class="bottom-actions">
+                    <button class="action-btn primary">💬 Chat com TrabIA</button>
+                    <button class="action-btn secondary">✏️ Editar Notas</button>
+                    <button class="action-btn secondary">📦 Arquivar</button>
+                    <button class="action-btn danger">🗑️ Deletar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchDetailsTab(event, tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-nav-item').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabId).classList.remove('hidden');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Example: Handle action buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const action = this.textContent.trim();
+                console.log('Action clicked:', action);
+                
+                if (action.includes('Deletar')) {
+                    if (confirm('Tem certeza que deseja deletar este processo?')) {
+                        alert('Processo deletado (simulado)');
+                    }
+                } else if (action.includes('Arquivar')) {
+                    alert('Processo arquivado (simulado)');
+                } else if (action.includes('Chat')) {
+                    alert('Abrindo chat com TrabIA (simulado)');
+                } else if (action.includes('Editar')) {
+                    alert('Modo de edição de notas ativado (simulado)');
+                }
+            });
+        });
+
+        // Example: Handle process selection
+        document.querySelectorAll('.process-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.process-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                // In a real app, load the details for this process
+            });
+        });
+
+        // Example: Handle document actions
+        document.querySelectorAll('.doc-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const docName = this.closest('.document-item').querySelector('.document-name').textContent;
+                const action = this.textContent.trim();
+                
+                if (action.includes('Ver')) {
+                    alert(`Abrindo: ${docName}`);
+                } else if (action.includes('Baixar')) {
+                    alert(`Baixando: ${docName}`);
+                }
+            });
+        });
+
+        // Example: Handle export chat
+        document.querySelector('.export-btn')?.addEventListener('click', function() {
+            alert('Conversa exportada como PDF (simulado)');
+        });
+    </script>
+</body>
+</html>

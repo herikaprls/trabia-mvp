@@ -1,0 +1,671 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Peças + TrabIA + Processos - MVP v2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container { max-width: 1600px; margin: 0 auto; }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 { color: #667eea; font-size: 24px; }
+        header p { color: #999; margin-top: 4px; font-size: 14px; }
+        .user-badge { background: #667eea; color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; }
+
+        .main-content { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #e5e7eb;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 8px 16px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .hidden { display: none; }
+        .tab-content { flex: 1; }
+
+        /* PROCESSOS TAB STYLES */
+        .processos-container {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+            height: 500px;
+        }
+
+        .processos-lista {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .processo-card {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f9fafb;
+        }
+
+        .processo-card:hover {
+            background: #eff6ff;
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .processo-card.active {
+            background: #eff6ff;
+            border-color: #667eea;
+            font-weight: 600;
+        }
+
+        .processo-numero {
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .processo-status {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .processo-status .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 4px;
+            color: white;
+        }
+
+        .badge-ativo { background: #10b981; }
+        .badge-julgamento { background: #f59e0b; }
+        .badge-arquivado { background: #ef4444; }
+
+        .processos-detalhes {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .processo-vazio {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        .processo-detalhes-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-item {
+            padding: 8px;
+            background: #f9fafb;
+            border-radius: 6px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            color: #333;
+            margin-top: 4px;
+            font-size: 14px;
+        }
+
+        .novo-processo-btn {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        .novo-processo-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .processos-acoes {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .processos-acoes button {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-conversar {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-conversar:hover {
+            background: #5568d3;
+        }
+
+        .btn-deletar {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-deletar:hover {
+            background: #dc2626;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-footer button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .modal-footer .btn-salvar {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal-footer .btn-cancelar {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .success-message {
+            color: #10b981;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content { grid-template-columns: 1fr 1fr; }
+            .processos-container { grid-template-columns: 1fr; height: auto; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content { grid-template-columns: 1fr; }
+            .processos-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>⚖️ Gerador de Peças + TrabIA + Processos</h1>
+                <p>MVP v2 com Acompanhamento de Casos</p>
+            </div>
+            <div class="user-badge">👤 Advogado Demo</div>
+        </header>
+
+        <div class="main-content">
+            <!-- LEFT PANEL -->
+            <div class="panel">
+                <h2>📋 Dados da Petição</h2>
+                
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchMainTab('formulario')">Formulário</button>
+                    <button class="tab-button" onclick="switchMainTab('processos')">Meus Processos</button>
+                </div>
+
+                <!-- TAB: FORMULÁRIO -->
+                <div id="formulario-tab" class="tab-content">
+                    <div style="color: #999; text-align: center; padding: 20px;">
+                        📝 Preencha dados de nova petição aqui
+                        <br><br>
+                        (Código original mantido para esta versão)
+                    </div>
+                </div>
+
+                <!-- TAB: PROCESSOS -->
+                <div id="processos-tab" class="tab-content hidden">
+                    <button class="novo-processo-btn" onclick="openNovoProcessoModal()">+ Salvar Novo Processo</button>
+                    
+                    <div class="processos-container">
+                        <div class="processos-lista" id="processos-lista">
+                            <div style="color: #999; text-align: center; padding: 20px;">
+                                Nenhum processo salvo ainda
+                            </div>
+                        </div>
+                        
+                        <div class="processos-detalhes" id="processos-detalhes">
+                            <div class="processo-vazio">
+                                Selecione um processo para ver detalhes
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER PANEL -->
+            <div class="panel">
+                <h2>📄 Prévia</h2>
+                <div style="color: #999; text-align: center; padding: 40px 20px;">
+                    Área de prévia de petições
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: TRABIA -->
+            <div class="panel" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h2 style="color: white; border-bottom-color: rgba(255,255,255,0.3);">🤖 TrabIA</h2>
+                <div style="text-align: center; padding: 40px 20px; color: rgba(255,255,255,0.8);">
+                    Chat contextualizado por processo
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: NOVO PROCESSO -->
+    <div id="modal-novo-processo" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Salvar Novo Processo</div>
+            <div class="modal-body">
+                <label>Número do Processo (CNJ)</label>
+                <input type="text" id="input-processo-numero" placeholder="NNNNNNN-DD.AAAA.J.TT.OOOO">
+                <div id="modal-error" class="error-message"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-salvar" onclick="salvarNovoProcesso()">Salvar</button>
+                <button class="btn-cancelar" onclick="closeNovoProcessoModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== PROCESS MANAGER =====
+        class ProcessManager {
+            constructor() {
+                this.storageKey = 'savedProcesses';
+                this.chatsKey = 'processChats';
+                this.docsKey = 'processDocuments';
+            }
+
+            save(processNumber, data) {
+                let processes = this.getAll();
+                
+                if (processes.find(p => p.number === processNumber)) {
+                    throw new Error('Processo já salvo');
+                }
+
+                const processo = {
+                    number: processNumber,
+                    trtNumber: this.extractTRT(processNumber),
+                    status: 'ativo',
+                    savedAt: new Date().toISOString(),
+                    ...data
+                };
+
+                processes.push(processo);
+                localStorage.setItem(this.storageKey, JSON.stringify(processes));
+                return processo;
+            }
+
+            getAll() {
+                const data = localStorage.getItem(this.storageKey);
+                return data ? JSON.parse(data) : [];
+            }
+
+            getById(processNumber) {
+                return this.getAll().find(p => p.number === processNumber);
+            }
+
+            delete(processNumber) {
+                const processes = this.getAll();
+                const filtered = processes.filter(p => p.number !== processNumber);
+                localStorage.setItem(this.storageKey, JSON.stringify(filtered));
+                
+                // Limpar chat também
+                let chats = this.getAllChats();
+                delete chats[processNumber];
+                localStorage.setItem(this.chatsKey, JSON.stringify(chats));
+            }
+
+            getAllChats() {
+                const data = localStorage.getItem(this.chatsKey);
+                return data ? JSON.parse(data) : {};
+            }
+
+            getChat(processNumber) {
+                const chats = this.getAllChats();
+                return chats[processNumber] || [];
+            }
+
+            saveChat(processNumber, messages) {
+                let chats = this.getAllChats();
+                chats[processNumber] = messages;
+                localStorage.setItem(this.chatsKey, JSON.stringify(chats));
+            }
+
+            extractTRT(processNumber) {
+                const match = processNumber.match(/\.(\d{2})\./);
+                return match ? parseInt(match[1]) : 0;
+            }
+        }
+
+        // ===== VALIDATORS =====
+        function validateProcessNumber(number) {
+            const regex = /^(\d{7})-(\d{2})\.(\d{4})\.(\d)\.(\d{2})\.(\d{4})$/;
+            const match = number.trim().match(regex);
+
+            if (!match) {
+                return {
+                    isValid: false,
+                    error: 'Formato inválido. Esperado: NNNNNNN-DD.AAAA.J.TT.OOOO'
+                };
+            }
+
+            const [, seq, digit, year, segment, tribunal, origin] = match;
+
+            if (segment !== '1') {
+                return {
+                    isValid: false,
+                    error: 'Segmento deve ser 1 (trabalhista)'
+                };
+            }
+
+            const yearNum = parseInt(year);
+            if (yearNum < 1990) {
+                return {
+                    isValid: false,
+                    error: 'Ano deve ser >= 1990'
+                };
+            }
+
+            const tribunalNum = parseInt(tribunal);
+            if (tribunalNum < 0 || tribunalNum > 27) {
+                return {
+                    isValid: false,
+                    error: 'Tribunal inválido (0-27)'
+                };
+            }
+
+            return { isValid: true };
+        }
+
+        // ===== UI FUNCTIONS =====
+        const pm = new ProcessManager();
+        let currentSelectedProcess = null;
+
+        function switchMainTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tabName === 'processos') {
+                displayProcessesList();
+            }
+        }
+
+        function openNovoProcessoModal() {
+            document.getElementById('modal-novo-processo').classList.add('active');
+            document.getElementById('input-processo-numero').value = '';
+            document.getElementById('modal-error').textContent = '';
+        }
+
+        function closeNovoProcessoModal() {
+            document.getElementById('modal-novo-processo').classList.remove('active');
+        }
+
+        function salvarNovoProcesso() {
+            const numero = document.getElementById('input-processo-numero').value;
+            const errorDiv = document.getElementById('modal-error');
+            errorDiv.textContent = '';
+
+            const validation = validateProcessNumber(numero);
+            if (!validation.isValid) {
+                errorDiv.textContent = validation.error;
+                return;
+            }
+
+            try {
+                pm.save(numero, {});
+                closeNovoProcessoModal();
+                displayProcessesList();
+                currentSelectedProcess = null;
+                clearProcessosDetalhes();
+            } catch (error) {
+                errorDiv.textContent = error.message;
+            }
+        }
+
+        function displayProcessesList() {
+            const lista = document.getElementById('processos-lista');
+            const processes = pm.getAll();
+
+            if (processes.length === 0) {
+                lista.innerHTML = '<div style="color: #999; text-align: center; padding: 20px;">Nenhum processo salvo</div>';
+                return;
+            }
+
+            lista.innerHTML = processes.map(p => `
+                <div class="processo-card ${p.number === currentSelectedProcess ? 'active' : ''}" 
+                     onclick="selectProcess('${p.number}')">
+                    <div class="processo-numero">${p.number}</div>
+                    <div class="processo-status">
+                        <span class="badge badge-ativo">TRT-${p.trtNumber}</span>
+                        <span class="badge badge-ativo">${p.status.toUpperCase()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectProcess(processNumber) {
+            currentSelectedProcess = processNumber;
+            displayProcessesList();
+            displayProcessosDetalhes(processNumber);
+        }
+
+        function displayProcessosDetalhes(processNumber) {
+            const detalhes = document.getElementById('processos-detalhes');
+            const processo = pm.getById(processNumber);
+
+            if (!processo) {
+                detalhes.innerHTML = '<div class="processo-vazio">Processo não encontrado</div>';
+                return;
+            }
+
+            detalhes.innerHTML = `
+                <h3 style="margin-bottom: 16px; color: #333;">Detalhes do Processo</h3>
+                
+                <div class="processo-detalhes-info">
+                    <div class="info-item">
+                        <div class="info-label">Número</div>
+                        <div class="info-value">${processo.number}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">TRT</div>
+                        <div class="info-value">TRT-${processo.trtNumber}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Status</div>
+                        <div class="info-value" style="text-transform: capitalize;">${processo.status}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Salvo em</div>
+                        <div class="info-value">${new Date(processo.savedAt).toLocaleDateString('pt-BR')}</div>
+                    </div>
+                </div>
+
+                <div style="background: #eff6ff; border-left: 4px solid #667eea; padding: 12px; border-radius: 4px; margin-bottom: 16px; font-size: 13px; color: #1e40af;">
+                    💡 <strong>[CONTEXTO]</strong> Este processo está salvo e será usado como contexto no TrabIA para dar dicas de petições futuras.
+                </div>
+
+                <div class="processos-acoes">
+                    <button class="btn-conversar" onclick="openProcessoChat('${processo.number}')">💬 Conversar</button>
+                    <button class="btn-deletar" onclick="deleteProcesso('${processo.number}')">🗑️ Deletar</button>
+                </div>
+            `;
+        }
+
+        function clearProcessosDetalhes() {
+            const detalhes = document.getElementById('processos-detalhes');
+            detalhes.innerHTML = '<div class="processo-vazio">Selecione um processo para ver detalhes</div>';
+        }
+
+        function openProcessoChat(processNumber) {
+            alert('💬 Chat TrabIA para processo ' + processNumber + '\\n\\n[Próxima fase: Integração com Google Gemini]');
+        }
+
+        function deleteProcesso(processNumber) {
+            if (confirm('Tem certeza que deseja deletar este processo?')) {
+                pm.delete(processNumber);
+                currentSelectedProcess = null;
+                clearProcessosDetalhes();
+                displayProcessesList();
+            }
+        }
+
+        // ===== INIT =====
+        window.addEventListener('load', function() {
+            console.log('✅ MVP v2 carregado');
+            console.log('ProcessManager disponível:', pm.getAll().length, 'processos salvos');
+        });
+    </script>
+</body>
+</html>

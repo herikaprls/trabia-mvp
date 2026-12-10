@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Processos - Lista e Detalhes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        header p {
+            color: #999;
+            margin-top: 4px;
+            font-size: 14px;
+        }
+
+        .user-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 40% 60%;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== LEFT PANEL: PROCESS LIST ========== */
+        .process-list-panel {
+            padding: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 16px;
+        }
+
+        .panel-header h2 {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save-process {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-save-process:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Search and Filter Section */
+        .search-filter-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 12px 10px 36px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 14px;
+        }
+
+        .filter-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .sort-toggle {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .sort-toggle:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        /* Process List Container */
+        .process-list-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 500px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .btn-add-first {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add-first:hover {
+            background: #5568d3;
+        }
+
+        /* Process Item Card */
+        .process-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .process-item:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateX(2px);
+        }
+
+        .process-item.active {
+            border-color: #667eea;
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .process-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .process-number {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 15px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .process-number:hover {
+            text-decoration: underline;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        .status-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-hearing-scheduled {
+            background: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .status-appealed {
+            background: #fecaca;
+            color: #7f1d1d;
+        }
+
+        .status-archived {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .process-item-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hearing-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .hearing-icon {
+            font-size: 14px;
+            color: #667eea;
+        }
+
+        .parties-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12px;
+        }
+
+        .party {
+            color: #666;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .party-label {
+            font-weight: 600;
+            color: #333;
+            margin-right: 4px;
+        }
+
+        .days-in-system {
+            font-size: 11px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .process-item-actions {
+            display: flex;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            margin-top: 8px;
+        }
+
+        .process-item:hover .process-item-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn-view {
+            background: #e0e7ff;
+            color: #667eea;
+        }
+
+        .action-btn-view:hover {
+            background: #c7d2fe;
+        }
+
+        .action-btn-chat {
+            background: #ccfbf1;
+            color: #0d9488;
+        }
+
+        .action-btn-chat:hover {
+            background: #99f6e4;
+        }
+
+        .action-btn-delete {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .action-btn-delete:hover {
+            background: #fca5a5;
+        }
+
+        /* ========== RIGHT PANEL: PROCESS DETAILS ========== */
+        .process-details-panel {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .details-header {
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .details-header h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .details-subinfo {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .detail-section {
+            margin-bottom: 24px;
+        }
+
+        .detail-section-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 140px;
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            color: #333;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .detail-value.masked {
+            color: #999;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .hearing-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .hearing-table th,
+        .hearing-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .hearing-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .hearing-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .update-badge {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #667eea;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .details-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-detail-action {
+            flex: 1;
+            min-width: 140px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .btn-detail-action:hover {
+            border-color: #667eea;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-detail-action.primary {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .btn-detail-action.primary:hover {
+            background: #5568d3;
+            border-color: #5568d3;
+        }
+
+        .no-process-selected {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        .no-process-selected-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .no-process-selected h3 {
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .no-process-selected p {
+            font-size: 13px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .process-list-container {
+                max-height: 300px;
+            }
+
+            .process-details-panel {
+                min-height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .filter-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .process-item-header {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .panel-header {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+
+            .btn-save-process {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .details-actions {
+                flex-direction: column;
+            }
+
+            .btn-detail-action {
+                width: 100%;
+            }
+        }
+
+        /* Scrollbar Styling */
+        .process-list-container::-webkit-scrollbar,
+        .process-details-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .process-list-container::-webkit-scrollbar-track,
+        .process-details-panel::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .process-list-container::-webkit-scrollbar-thumb,
+        .process-details-panel::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 3px;
+        }
+
+        .process-list-container::-webkit-scrollbar-thumb:hover,
+        .process-details-panel::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>⚖️ Acompanhamento de Processos</h1>
+                <p>MVP com IA para Direito Trabalhista</p>
+            </div>
+            <div class="user-badge">👤 Advogado Demo</div>
+        </header>
+
+        <div class="main-content">
+            <!-- LEFT PANEL: PROCESS LIST -->
+            <div class="panel process-list-panel">
+                <!-- Header -->
+                <div class="panel-header">
+                    <h2>📋 Meus Processos</h2>
+                    <button class="btn-save-process">
+                        ➕ Save New Process
+                    </button>
+                </div>
+
+                <!-- Search and Filter Section -->
+                <div class="search-filter-section">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input 
+                            type="text" 
+                            placeholder="Buscar por número, partes, data..."
+                            id="search-input"
+                        >
+                    </div>
+
+                    <div class="filter-controls">
+                        <select class="filter-select" id="status-filter">
+                            <option value="">Todos os Status</option>
+                            <option value="resolved">✓ Resolvido</option>
+                            <option value="pending">⏱ Pendente</option>
+                            <option value="hearing-scheduled">📅 Audiência Agendada</option>
+                            <option value="appealed">🔄 Recorrido</option>
+                            <option value="archived">📦 Arquivado</option>
+                        </select>
+
+                        <select class="filter-select" id="sort-select">
+                            <option value="hearing-date">Por data de audiência</option>
+                            <option value="save-date">Por data de salvamento</option>
+                            <option value="status">Por status</option>
+                            <option value="process-number">Por número do processo</option>
+                        </select>
+
+                        <button class="sort-toggle" id="sort-order" title="Clique para mudar ordem">↑ ASC</button>
+                    </div>
+                </div>
+
+                <!-- Process List Container -->
+                <div class="process-list-container">
+                    <!-- Empty State (shown when no processes) -->
+                    <div class="empty-state" id="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3>Nenhum Processo Salvo</h3>
+                        <p>Comece adicionando seu primeiro processo de trabalho.</p>
+                        <button class="btn-add-first">➕ Adicionar Processo</button>
+                    </div>
+
+                    <!-- Process Items (examples - dynamically rendered) -->
+                    <!-- SAMPLE ITEM 1 -->
+                    <div class="process-item active" data-process-id="1" onclick="selectProcess(this)">
+                        <div class="process-item-header">
+                            <div class="process-number">0001234-56.2023.5.03.0001</div>
+                            <span class="status-badge status-hearing-scheduled">📅 Audiência Agendada</span>
+                        </div>
+                        <div class="process-item-body">
+                            <div class="hearing-info">
+                                <span class="hearing-icon">📅</span>
+                                <span>Próxima audiência: 15 de janeiro de 2024</span>
+                            </div>
+                            <div class="parties-info">
+                                <div class="party">
+                                    <span class="party-label">Autor:</span>João Pedro da Silva
+                                </div>
+                                <div class="party">
+                                    <span class="party-label">Réu:</span>Comercial Tech Ltda
+                                </div>
+                            </div>
+                            <div class="days-in-system">
+                                Em acompanhamento há 234 dias
+                            </div>
+                        </div>
+                        <div class="process-item-actions">
+                            <button class="action-btn action-btn-view">👁 Ver</button>
+                            <button class="action-btn action-btn-chat">💬 Chat</button>
+                            <button class="action-btn action-btn-delete">🗑 Deletar</button>
+                        </div>
+                    </div>
+
+                    <!-- SAMPLE ITEM 2 -->
+                    <div class="process-item" data-process-id="2" onclick="selectProcess(this)">
+                        <div class="process-item-header">
+                            <div class="process-number">0005678-90.2023.5.15.0022</div>
+                            <span class="status-badge status-pending">⏱ Pendente</span>
+                        </div>
+                        <div class="process-item-body">
+                            <div class="hearing-info">
+                                <span class="hearing-icon">📅</span>
+                                <span>Próxima audiência: 25 de janeiro de 2024</span>
+                            </div>
+                            <div class="parties-info">
+                                <div class="party">
+                                    <span class="party-label">Autor:</span>Maria de Oliveira Santos
+                                </div>
+                                <div class="party">
+                                    <span class="party-label">Réu:</span>Ind. Alimentar ABC S.A.
+                                </div>
+                            </div>
+                            <div class="days-in-system">
+                                Em acompanhamento há 156 dias
+                            </div>
+                        </div>
+                        <div class="process-item-actions">
+                            <button class="action-btn action-btn-view">👁 Ver</button>
+                            <button class="action-btn action-btn-chat">💬 Chat</button>
+                            <button class="action-btn action-btn-delete">🗑 Deletar</button>
+                        </div>
+                    </div>
+
+                    <!-- SAMPLE ITEM 3 -->
+                    <div class="process-item" data-process-id="3" onclick="selectProcess(this)">
+                        <div class="process-item-header">
+                            <div class="process-number">0009012-34.2022.5.08.0015</div>
+                            <span class="status-badge status-resolved">✓ Resolvido</span>
+                        </div>
+                        <div class="process-item-body">
+                            <div class="hearing-info">
+                                <span class="hearing-icon">📅</span>
+                                <span>Sentença publicada em 10 de dezembro de 2023</span>
+                            </div>
+                            <div class="parties-info">
+                                <div class="party">
+                                    <span class="party-label">Autor:</span>Carlos Ferreira Costa
+                                </div>
+                                <div class="party">
+                                    <span class="party-label">Réu:</span>Serviços de Limpeza XYZ Ltda
+                                </div>
+                            </div>
+                            <div class="days-in-system">
+                                Em acompanhamento há 420 dias
+                            </div>
+                        </div>
+                        <div class="process-item-actions">
+                            <button class="action-btn action-btn-view">👁 Ver</button>
+                            <button class="action-btn action-btn-chat">💬 Chat</button>
+                            <button class="action-btn action-btn-delete">🗑 Deletar</button>
+                        </div>
+                    </div>
+
+                    <!-- SAMPLE ITEM 4 -->
+                    <div class="process-item" data-process-id="4" onclick="selectProcess(this)">
+                        <div class="process-item-header">
+                            <div class="process-number">0003456-78.2022.5.05.0008</div>
+                            <span class="status-badge status-appealed">🔄 Recorrido</span>
+                        </div>
+                        <div class="process-item-body">
+                            <div class="hearing-info">
+                                <span class="hearing-icon">📅</span>
+                                <span>Aguardando julgamento do recurso</span>
+                            </div>
+                            <div class="parties-info">
+                                <div class="party">
+                                    <span class="party-label">Autor:</span>Ana Paula Gomes
+                                </div>
+                                <div class="party">
+                                    <span class="party-label">Réu:</span>Logística Brasil Corp.
+                                </div>
+                            </div>
+                            <div class="days-in-system">
+                                Em acompanhamento há 380 dias
+                            </div>
+                        </div>
+                        <div class="process-item-actions">
+                            <button class="action-btn action-btn-view">👁 Ver</button>
+                            <button class="action-btn action-btn-chat">💬 Chat</button>
+                            <button class="action-btn action-btn-delete">🗑 Deletar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: PROCESS DETAILS -->
+            <div class="panel process-details-panel">
+                <!-- Active Process Selected -->
+                <div id="process-details-content">
+                    <div class="details-header">
+                        <h3>Processo #0001234-56.2023.5.03.0001</h3>
+                        <div class="details-subinfo">
+                            Salvo em 15/08/2023 • 
+                            <span class="update-badge">[MCP]</span> Dados atualizados há 2 minutos
+                        </div>
+                    </div>
+
+                    <!-- Party Information Section -->
+                    <div class="detail-section">
+                        <div class="detail-section-title">Informações das Partes</div>
+                        <div class="detail-row">
+                            <div class="detail-label">Reclamante:</div>
+                            <div class="detail-value">João Pedro da Silva</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">CPF:</div>
+                            <div class="detail-value masked">123.456.789-XX</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Profissão:</div>
+                            <div class="detail-value">Assistente de Administrativo</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Endereço:</div>
+                            <div class="detail-value">Rua das Flores, 123, Apt 456, São Paulo - SP</div>
+                        </div>
+                        <hr style="margin: 12px 0; border: none; border-top: 1px solid #e5e7eb;">
+                        <div class="detail-row">
+                            <div class="detail-label">Reclamado:</div>
+                            <div class="detail-value">Comercial Tech Ltda</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">CNPJ:</div>
+                            <div class="detail-value masked">12.345.678/0001-XX</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Ramo:</div>
+                            <div class="detail-value">Comércio de Eletrônicos</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Endereço:</div>
+                            <div class="detail-value">Av. Paulista, 1000, São Paulo - SP</div>
+                        </div>
+                    </div>
+
+                    <!-- Work Period Section -->
+                    <div class="detail-section">
+                        <div class="detail-section-title">Período Trabalhado</div>
+                        <div class="detail-row">
+                            <div class="detail-label">Data de Admissão:</div>
+                            <div class="detail-value">01/03/2020</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Data de Saída:</div>
+                            <div class="detail-value">30/06/2023</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Período:</div>
+                            <div class="detail-value">3 anos e 4 meses</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Salário Mensal:</div>
+                            <div class="detail-value">R$ 3.500,00</div>
+                        </div>
+                    </div>
+
+                    <!-- Hearing Dates Section -->
+                    <div class="detail-section">
+                        <div class="detail-section-title">Datas de Audiência</div>
+                        <table class="hearing-table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Tipo</th>
+                                    <th>Localidade</th>
+                                    <th>Juiz</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>15/01/2024</td>
+                                    <td>Conciliação</td>
+                                    <td>TRT 3ª Região - São Paulo</td>
+                                    <td>Juiz Pereira</td>
+                                </tr>
+                                <tr>
+                                    <td>12/02/2024</td>
+                                    <td>Julgamento</td>
+                                    <td>TRT 3ª Região - São Paulo</td>
+                                    <td>Juiza Martinez</td>
+                                </tr>
+                                <tr>
+                                    <td>Pendente</td>
+                                    <td>Recurso Ordinário</td>
+                                    <td>TRT 3ª Região - São Paulo</td>
+                                    <td>-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Process Status Section -->
+                    <div class="detail-section">
+                        <div class="detail-section-title">Status do Processo</div>
+                        <div class="detail-row">
+                            <div class="detail-label">Status Atual:</div>
+                            <div class="detail-value">
+                                <span class="status-badge status-hearing-scheduled">📅 Audiência Agendada</span>
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Tempo no Sistema:</div>
+                            <div class="detail-value">234 dias (desde 15/08/2023)</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Valor da Reclamação:</div>
+                            <div class="detail-value">R$ 85.000,00 (estimado)</div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="details-actions">
+                        <button class="btn-detail-action primary">💬 Chat com TrabIA</button>
+                        <button class="btn-detail-action">📝 Editar Notas</button>
+                        <button class="btn-detail-action">🔄 Atualizar Status Agora</button>
+                        <button class="btn-detail-action">📥 Exportar</button>
+                        <button class="btn-detail-action">🗑 Deletar Processo</button>
+                    </div>
+                </div>
+
+                <!-- No Process Selected State -->
+                <!-- 
+                <div id="no-process-selected" style="display: none;">
+                    <div class="no-process-selected">
+                        <div class="no-process-selected-icon">👈</div>
+                        <h3>Selecione um Processo</h3>
+                        <p>Clique em um processo na lista para ver detalhes completos</p>
+                    </div>
+                </div>
+                -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Process List UI Reference Implementation
+         * This demonstrates the HTML structure and styling for the "Meus Processos" tab
+         */
+
+        function selectProcess(element) {
+            // Remove active class from all items
+            document.querySelectorAll('.process-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked item
+            element.classList.add('active');
+            
+            // Show process details (would be populated dynamically)
+            console.log('Process selected:', element.dataset.processId);
+        }
+
+        /**
+         * Example implementations of key functions:
+         * - searchProcesses(query)
+         * - filterByStatus(status)
+         * - sortProcesses(sortType, order)
+         * - openSaveProcessModal()
+         * - updateProcessDetails(processNumber)
+         */
+
+        // Sample search implementation
+        document.getElementById('search-input')?.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.process-item');
+            
+            items.forEach(item => {
+                const number = item.querySelector('.process-number')?.textContent || '';
+                const parties = item.querySelector('.parties-info')?.textContent || '';
+                const isVisible = number.includes(query) || parties.includes(query);
+                
+                item.style.display = isVisible ? 'flex' : 'none';
+            });
+        });
+
+        // Sample filter implementation
+        document.getElementById('status-filter')?.addEventListener('change', (e) => {
+            const status = e.target.value;
+            const items = document.querySelectorAll('.process-item');
+            
+            items.forEach(item => {
+                if (!status) {
+                    item.style.display = 'flex';
+                } else {
+                    const badge = item.querySelector('.status-badge');
+                    const hasStatus = badge?.className.includes('status-' + status);
+                    item.style.display = hasStatus ? 'flex' : 'none';
+                }
+            });
+        });
+
+        // Sample sort order toggle
+        document.getElementById('sort-order')?.addEventListener('click', (e) => {
+            const btn = e.target;
+            const isAsc = btn.textContent.includes('ASC');
+            btn.textContent = isAsc ? '↓ DESC' : '↑ ASC';
+        });
+    </script>
+</body>
+</html>
